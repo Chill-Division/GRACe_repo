@@ -69,7 +69,9 @@ for service in nginx php-fpm report-reminders; do
         fail=1
     fi
 done
-if docker exec "$NAME" ps -o args | grep -q '^php-fpm: master process (/etc/grace/php-fpm.conf)'; then
+# PHP-FPM names its process "php-fpm: master process (<settings file>)".
+# Under ARM emulation (QEMU) ps shows the command line it started with.
+if docker exec "$NAME" ps -o args | grep -qE 'php-fpm: master process \(/etc/grace/php-fpm\.conf\)|/usr/local/sbin/php-fpm .*-y /etc/grace/php-fpm\.conf'; then
     echo "  ok: PHP-FPM runs with /etc/grace/php-fpm.conf"
 else
     echo "FAIL: no PHP-FPM with /etc/grace/php-fpm.conf:" >&2
