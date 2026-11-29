@@ -1,0 +1,5 @@
+#!/usr/bin/with-contenv sh
+# PHP-FPM in the foreground, whichever PHP the image has (the Dockerfile
+# links it as /usr/local/sbin/php-fpm). -R lets it run as root (see
+# /etc/grace/php-fpm.conf).
+exec /usr/local/sbin/php-fpm -R -F -y /etc/grace/php-fpm.conf

@@ -2,8 +2,9 @@
 # Report reminders on a phone (Administration -> Report reminders). Every few
 # minutes, ask GRACe whether one is due. report_reminder_notify.php sends at
 # most one a month, from 9am on the first weekday, and only if switched on.
+# /usr/local/bin/php is whichever PHP the image has (see the Dockerfile).
 sleep 60
 while true; do
-    php83 /www/public/report_reminder_notify.php
+    /usr/local/bin/php /www/public/report_reminder_notify.php
     sleep 300
 done

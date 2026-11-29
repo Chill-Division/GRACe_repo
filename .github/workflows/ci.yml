@@ -3,6 +3,15 @@
 # Home Assistant installs run (only pdo, pdo_sqlite and session on top of
 # PHP's core). A function that works on a dev PC but not in the add-on,
 # like ctype_digit(), fails here.
+#
+# The image takes the first PHP its Alpine has (8.4, then 8.3, then 8.5, see
+# grace_addon/Dockerfile), so it's built five ways: as Home Assistant builds
+# it (no build arguments, so the Dockerfile's own base image), on an older
+# Alpine (3.21), for ARM (Raspberry Pi, Home Assistant Green), and with PHP
+# 8.3 and 8.5 picked on purpose, the ones an install gets when its Alpine
+# has no 8.4. Each image runs the suite with every PHP warning and
+# deprecation shown (any one fails the run), then is started the way Home
+# Assistant starts it (tests/container_smoke.sh).
 name: CI
 
 on:
@@ -10,26 +19,70 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   tests:
-    name: Test suite in the add-on image
+    name: Tests in the add-on image (${{ matrix.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: as Home Assistant builds it
+          - name: Alpine 3.21
+            base: "3.21"
+          - name: ARM
+            platform: arm64
+          - name: PHP 8.3
+            php: "83"
+          - name: PHP 8.5
+            php: "85"
+    env:
+      BASE: ${{ matrix.base }}
+      PICK_PHP: ${{ matrix.php }}
+      PLATFORM: linux/${{ matrix.platform || 'amd64' }}
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up ARM emulation
+        if: matrix.platform == 'arm64'
+        uses: docker/setup-qemu-action@v3
+
       - name: Build the add-on image
-        run: docker build -t grace-ci grace_addon
+        run: |
+          args=(--platform "$PLATFORM")
+          if [ -n "$BASE" ]; then args+=(--build-arg "BUILD_FROM=ghcr.io/home-assistant/base:$BASE"); fi
+          if [ -n "$PICK_PHP" ]; then args+=(--build-arg "PHP_VERSIONS=$PICK_PHP"); fi
+          docker build "${args[@]}" -t grace-ci grace_addon
+
+      - name: Check its PHP, PHP-FPM and nginx
+        run: >
+          docker run --rm --platform "$PLATFORM" --entrypoint /bin/sh grace-ci -c
+          'set -e; echo "The image has $(cat /etc/grace-php)"; php -v; php -m;
+          php-fpm -t -R -y /etc/grace/php-fpm.conf; nginx -t'
 
       - name: Run the test suite inside it
         run: |
-          docker run --rm -v "$PWD:/repo" -w /repo --entrypoint /bin/sh grace-ci -c '
+          docker run --rm --platform "$PLATFORM" -v "$PWD:/repo" -w /repo --entrypoint /bin/sh grace-ci -c '
             set -e
-            # The command line PHP, if this image does not have it yet, plus
-            # the GNU tools the shell checks use. Nothing that changes PHP.
-            command -v php83 >/dev/null || apk add --no-cache php83 >/dev/null
+            # The GNU tools the shell checks use. Nothing that changes PHP.
             apk add --no-cache bash grep findutils >/dev/null
-            ln -sf "$(command -v php83)" /usr/local/bin/php
-            php -m
-            bash tests/run_ci.sh
+            # Every PHP warning and deprecation, logged where the run sees it
+            # (for this run only, the image itself is unchanged)
+            printf "error_reporting = -1\nlog_errors = On\ndisplay_errors = Off\n" > "/etc/$(cat /etc/grace-php)/conf.d/99-ci.ini"
+            php -v
+            status=0
+            bash tests/run_ci.sh > /tmp/ci.log 2>&1 || status=$?
+            cat /tmp/ci.log
+            if grep -E "PHP (Warning|Notice|Deprecated|Fatal error|Parse error)" /tmp/ci.log; then
+              echo "PHP reported problems during the tests (above)"
+              exit 1
+            fi
+            exit $status
           '
+
+      - name: Start it the way Home Assistant does
+        run: bash tests/container_smoke.sh grace-ci "$PLATFORM"

@@ -1,3 +1,8 @@
+## [1.4.1] - 2026-11-30
+
+### Minor bug fixes and reliability improvements
+- Updated GRACe to run on newer versions of PHP, so it keeps installing and updating smoothly as Home Assistant moves to newer system software.
+
 ## [1.4.0] - 2026-11-26
 A tidy-up across GRACe: clearer names, easier forms, and manifests that print macrons properly.
 

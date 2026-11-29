@@ -237,6 +237,13 @@ The shell checks (PHP syntax and duplicate script tags) fail the run when they f
 *   **Where things live:** the menu says Tracking, All plants sits under Reporting (and the menu highlights Reporting on it), and Receive plants or take clones asks for the genetics before the number, in a card as wide as the recent entries under it, like Record dry weight change.
 *   **Home Assistant's own word:** Home Assistant renamed add-ons to apps in 2026.2, so on-screen text, the user guide, the grower half of the README and the repository's name say app (and Settings → Apps), apart from one sentence telling older versions what apps used to be called. The README's install steps start with the one-click link. "add-on" stays for the technical side growers never see, like the add-on image and the `grace_addon` slug.
 
+### 39. The Add-on Image on Any PHP (`tests/test_image.php`)
+*   **Why:** Home Assistant moves its base image to newer Alpine releases, and Alpine drops older PHP (Alpine 3.23 dropped 8.2). Up to 1.4.0 the image asked for PHP 8.3 by name, so once Alpine drops 8.3 every install's update would fail to build.
+*   **Picking a PHP:** the Dockerfile tries `PHP_VERSIONS` (8.4, then 8.3, then 8.5), stops at the first one Alpine has, writes it to `/etc/grace-php`, and fails the build if Alpine has none. It installs the command line, PHP-FPM, `pdo`, `pdo_sqlite` and `session`, and loads only those three extensions.
+*   **Nothing names a version:** the Dockerfile and everything under `files/general/etc` are free of names like `php83` or `/etc/php83`. PHP is `/usr/local/bin/php` and PHP-FPM is `/usr/local/sbin/php-fpm` (the Dockerfile makes that folder, the base image has none), started with `/etc/grace/php-fpm.conf`, which listens where nginx sends pages and answers its health check.
+*   **The services:** nginx, PHP-FPM and the report reminders, each executable and started through `with-contenv`.
+*   **In CI:** GitHub builds the image as Home Assistant does (no build arguments), on Alpine 3.21, for ARM, and with PHP 8.3 and 8.5 picked on purpose. Each image checks its PHP-FPM and nginx settings, runs this suite inside itself with every PHP warning and deprecation shown (any one fails the run), and is started the way Home Assistant starts it by `tests/container_smoke.sh`, which loads every page with demo data and fails on anything in the log.
+
 ## Demo / Development Helpers (not part of CI)
 
 *   `tests/seed_demo_data.php [--force] [--legacy]` fills a dev database with realistic content (plants, ledger entries, companies, documents, manifests, and a retired genetics). `--legacy` shapes it like a 1.0.x install (old Genetics columns, UTC times) so you can watch the 1.1 upgrade run on the next page load. See DEVELOPMENT.md.
