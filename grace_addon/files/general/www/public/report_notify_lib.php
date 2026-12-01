@@ -191,11 +191,20 @@ function homeAssistantRequest($method, $path, $body = null)
         'timeout' => 10,
         'ignore_errors' => true, // read Home Assistant's answer even when it says no
     ]]);
-    $response = @file_get_contents($base . '/core/api' . $path, false, $context);
+    $stream = @fopen($base . '/core/api' . $path, 'r', false, $context);
+    if ($stream === false) {
+        return $unreachable;
+    }
+    $response = stream_get_contents($stream);
+    // The answer's headers come from the stream, not $http_response_header,
+    // which PHP 8.5 deprecates (the add-on image takes whichever PHP its
+    // Alpine has, see the Dockerfile)
+    $headers = stream_get_meta_data($stream)['wrapper_data'] ?? [];
+    fclose($stream);
 
     $status = 0;
-    foreach ($http_response_header ?? [] as $line) {
-        if (preg_match('#^HTTP/\S+\s+(\d{3})#', $line, $m)) {
+    foreach (is_array($headers) ? $headers : [] as $line) {
+        if (preg_match('#^HTTP/\S+\s+(\d{3})#', (string) $line, $m)) {
             $status = (int) $m[1];
         }
     }

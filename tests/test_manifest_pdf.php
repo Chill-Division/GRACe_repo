@@ -48,7 +48,7 @@ $pdf = renderShippingManifestPdf([
     'id' => 42,
     'sender' => ['name' => 'Ōtaki Whānau Growers Ltd', 'license' => 'MCA-2026-0042', 'email' => 'kia.ora@example.co.nz'],
     'receiver' => ['name' => 'Kiwi Cannabis Labs', 'license' => 'MCA-2025-0101', 'address' => "12 Māori Road\nWhanganui 4500"],
-    'genetics' => 'Aotearoa Haze',
+    'genetics' => 'Cultivar E',
     'productType' => 'flower',
     'quantity' => 200,
     'prepared' => '2026-11-16 10:30:00',

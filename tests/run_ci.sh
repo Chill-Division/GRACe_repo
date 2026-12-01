@@ -410,6 +410,17 @@ else
     FAILures=$((FAILures+1))
 fi
 
+# Run Add-on Image Test
+echo ""
+echo "--- Add-on Image Test ---"
+php tests/test_image.php
+if [ $? -eq 0 ]; then
+    echo -e "${GREEN}[PASS]${NC} The image builds on whichever PHP its Alpine has"
+else
+    echo -e "${RED}[FAIL]${NC} The image is tied to one PHP version"
+    FAILures=$((FAILures+1))
+fi
+
 # Run Asset Version Test
 echo ""
 echo "--- Asset Version Test ---"

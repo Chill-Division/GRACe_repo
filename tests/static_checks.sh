@@ -67,6 +67,27 @@ else
     echo "[PASS] Only PHP functions the add-on image provides"
 fi
 
+# 8. Tests never touch the real /data. init_db.php opens /data/grace.db and
+#    runs its migrations as soon as it's loaded, unless GRACE_TEST_MODE is
+#    defined first. Four tests used to leave it out, so every CI run
+#    opened the developer's own /data/grace.db.
+TEST_MODE_FAIL=0
+for file in tests/test_*.php; do
+    first_load=$(grep -n -m1 -E "^\s*(require|include)(_once)?\b.*(publicDir|grace_addon/files/general/www/public)" "$file" | cut -d: -f1)
+    if [ -z "$first_load" ]; then
+        continue
+    fi
+    test_mode=$(grep -n -m1 "define('GRACE_TEST_MODE'" "$file" | cut -d: -f1)
+    if [ -z "$test_mode" ] || [ "$test_mode" -gt "$first_load" ]; then
+        echo "[FAIL] $file loads GRACe's PHP without defining GRACE_TEST_MODE first, so it opens /data/grace.db"
+        TEST_MODE_FAIL=1
+        FAIL=1
+    fi
+done
+if [ $TEST_MODE_FAIL -eq 0 ]; then
+    echo "[PASS] Every test defines GRACE_TEST_MODE before loading GRACe's PHP"
+fi
+
 echo "Static Analysis Complete"
 if [ $FAIL -eq 1 ]; then
     exit 1

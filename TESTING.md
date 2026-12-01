@@ -39,7 +39,7 @@ The shell checks (PHP syntax and duplicate script tags) fail the run when they f
 *   **Safe to repeat:** a second run changes nothing, adding genetics and the stocktake reports keep working, and on SQLite older than 3.35 the columns are left in place instead.
 
 ### 3. Genetics Names (`tests/test_genetics_duplicates.php`)
-*   **No near-duplicates:** "white widow", "  WHITE WIDOW ", "WhiteWidow" and a tab in the middle are all recognised as the existing "White Widow" (the old check was an exact match, so they went in as extra genetics and split the reports). Accented capitals are handled without `mbstring`, which the add-on image doesn't have.
+*   **No near-duplicates:** "cultivar b", "  CULTIVAR B ", "CultivarB" and a tab in the middle are all recognised as the existing "Cultivar B" (the old check was an exact match, so they went in as extra genetics and split the reports). Accented capitals are handled without `mbstring`, which the add-on image doesn't have.
 *   **Duplicates point at the original:** the result carries the existing genetics' id and name, so a form can select it.
 *   **Tidy and sane:** extra spaces are removed before saving, and blank or over-long names are refused.
 
@@ -66,7 +66,7 @@ The shell checks (PHP syntax and duplicate script tags) fail the run when they f
 *   **Stored cleanly:** Other stores its explanation as the reason, and a company is only stored for Testing and Send external.
 
 ### 8. Stock On Hand and Entry Messages (`tests/test_entry_messages.php`)
-*   **Say what happened:** receiving plants confirms "Added 12 White Widow plants. You now have 14 growing." (it used to say "Genetics received successfully"), and flower entries confirm the weight, genetics, reason, company and what's on hand now.
+*   **Say what happened:** receiving plants confirms "Added 12 Cultivar B plants. You now have 14 growing." (it used to say "Genetics received successfully"), and flower entries confirm the weight, genetics, reason, company and what's on hand now.
 *   **Stock while you type:** `get_stock_on_hand.php` returns growing and drying plants and grams of flower for every genetics (`stockByGenetics()`). Receive plants and Record dry weight show it under the genetics list; the flower hint also shows the balance after the entry and turns red if a Subtract would take more than is on hand.
 *   **Refusals:** receiving plants of an unknown genetics or with no count adds nothing.
 
@@ -163,6 +163,7 @@ The shell checks (PHP syntax and duplicate script tags) fail the run when they f
 *   **GRACe's colours win:** the light and dark colours in `growcart.css` sit on top of Pico's own themes, so every rule there that sets Pico's colours for a theme has to be at least as specific as Pico's theme selectors, and `growcart.css` has to load after Pico so a tie goes to GRACe. Pico's light theme uses `:root:not([data-theme=dark])`, which beat the old bare `[data-theme="light"]`, so up to 1.3.0 the light theme showed Pico's blue buttons and links, a white page and Pico's focus rings. The theme blocks now start with `:root`.
 *   **Easy to read:** in both themes, text, muted text and links reach 4.5:1 on the page and on cards, as does the text on main buttons (normal and under the pointer) and on outline buttons. The edges of fields and tick boxes, and of the field you're in, reach 3:1, the brand guide's minimum for graphics. White on GRACe's brighter green (#16a34a) is only 3.3:1, which is why the main buttons use #15803d.
 *   **Small coloured text (1.4.0):** badges, the menu item you're on, the version number, success and error messages and the licence banner use their own text colours (`--g-accent-text`, `--g-warning-text`, `--g-danger-text`, `--g-info-text`), at least 4.5:1 on their see-through tint over a card or the page, in both themes. Up to 1.3.x the light theme used the tints' own colours for the text, 2.8 to 4.4:1.
+*   **Danger and warning from the brand guide (1.4.1):** the light theme uses the Chill Division brand guide's Danger #b42318, Danger soft #fdf3f2 with its #f0c9c4 border and Warning #b4541a, and the dark theme its colours for use on black, #f4978e and #d9773a. Danger buttons are #b42318 with white text in both themes, as in Visitors and PISTIL. Red text reaches 4.5:1 on cards and the page, and the red and orange edges 3:1. The guide has no tint for badges, so red and orange badges use its colours, faint, and orange badge text is the same orange, darker (#8f4315), because #b4541a is only 4.1:1 on its tint. The Tailwind reds and ambers GRACe used up to 1.4.0 mustn't come back.
 *   **The counting:** a small specificity counter checks the selectors (attributes and pseudo-classes count as classes, `:not()` as its argument, `:where()` as nothing), with known answers so a mistake in it shows up.
 
 ### 27. Inter Font (`tests/test_fonts.php`)
@@ -213,6 +214,7 @@ The shell checks (PHP syntax and duplicate script tags) fail the run when they f
 *   **Security:** Scans for dangerous relative path usage (`__DIR__ . '/uploads'`).
 *   **Duplicates:** Scans for duplicate `<script src="...">` tags in PHP files (prevent redeclaration errors).
 *   **PHP extensions:** Fails on `ctype_*` or `mb_*` functions. The add-on image only loads `pdo`, `pdo_sqlite` and `session` on top of PHP's core, so they would crash in production even though they work on a dev PC.
+*   **Tests stay out of /data:** every `tests/test_*.php` that loads GRACe's own PHP has to `define('GRACE_TEST_MODE', true)` first. Without it, loading `init_db.php` opens `/data/grace.db` and runs its migrations, so four tests used to open the developer's own database on every run. Tests use their own database in the system's temp folder.
 
 ### 35. Version Consistency (`tests/test_version_consistency.php`)
 *   **Why:** Ensures the version number is identical across:
@@ -236,6 +238,13 @@ The shell checks (PHP syntax and duplicate script tags) fail the run when they f
 *   **Dates and numbers:** dates on screen are 26/11/2026 (the Dashboard, the licence banner and the document lists showed 2026-11-26 or 26-11-2026). Materials-out and stocktake totals have no stray ".00", the Dashboard says "1 plant", and number columns are marked, right-aligned and in tabular figures so they line up.
 *   **Where things live:** the menu says Tracking, All plants sits under Reporting (and the menu highlights Reporting on it), and Receive plants or take clones asks for the genetics before the number, in a card as wide as the recent entries under it, like Record dry weight change.
 *   **Home Assistant's own word:** Home Assistant renamed add-ons to apps in 2026.2, so on-screen text, the user guide, the grower half of the README and the repository's name say app (and Settings → Apps), apart from one sentence telling older versions what apps used to be called. The README's install steps start with the one-click link. "add-on" stays for the technical side growers never see, like the add-on image and the `grace_addon` slug.
+
+### 39. The Add-on Image on Any PHP (`tests/test_image.php`)
+*   **Why:** Home Assistant moves its base image to newer Alpine releases, and Alpine drops older PHP (Alpine 3.23 dropped 8.2). Up to 1.4.0 the image asked for PHP 8.3 by name, so once Alpine drops 8.3 every install's update would fail to build.
+*   **Picking a PHP:** the Dockerfile tries `PHP_VERSIONS` (8.4, then 8.3, then 8.5), stops at the first one Alpine has, writes it to `/etc/grace-php`, and fails the build if Alpine has none. It installs the command line, PHP-FPM, `pdo`, `pdo_sqlite` and `session`, and loads only those three extensions.
+*   **Nothing names a version:** the Dockerfile and everything under `files/general/etc` are free of names like `php83` or `/etc/php83`. PHP is `/usr/local/bin/php` and PHP-FPM is `/usr/local/sbin/php-fpm` (the Dockerfile makes that folder, the base image has none), started with `/etc/grace/php-fpm.conf`, which listens where nginx sends pages and answers its health check.
+*   **The services:** nginx, PHP-FPM and the report reminders, each executable and started through `with-contenv`.
+*   **In CI:** GitHub builds the image as Home Assistant does (no build arguments), on Alpine 3.21, for ARM, and with PHP 8.3 and 8.5 picked on purpose. Each image checks its PHP-FPM and nginx settings, runs this suite inside itself with every PHP warning and deprecation shown (any one fails the run), and is started the way Home Assistant starts it by `tests/container_smoke.sh`, which loads every page with demo data and fails on anything in the log.
 
 ## Demo / Development Helpers (not part of CI)
 

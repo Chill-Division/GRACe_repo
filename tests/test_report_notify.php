@@ -10,6 +10,8 @@
  * this test starts with PHP's built-in server.
  */
 
+define('GRACE_TEST_MODE', true);
+
 $publicDir = __DIR__ . '/../grace_addon/files/general/www/public';
 $addonDir = __DIR__ . '/../grace_addon';
 require_once $publicDir . '/init_db.php';
@@ -184,10 +186,12 @@ rmdir($mockDir);
 
 // --- Wiring --------------------------------------------------------------------
 check('The add-on may use the Home Assistant API', preg_match('/^homeassistant_api: true$/m', file_get_contents($addonDir . '/config.yaml')), 1);
-check('The image has the PHP command line', preg_match('/^\s+php83 \\\\$/m', file_get_contents($addonDir . '/Dockerfile')), 1);
-$run = $addonDir . '/files/php83/etc/services.d/report-reminders/run';
+$dockerfile = file_get_contents($addonDir . '/Dockerfile');
+check('The image has the PHP command line', preg_match('/apk add --no-cache "php\$v" /', $dockerfile), 1);
+check('...as /usr/local/bin/php', strpos($dockerfile, 'ln -sf "/usr/bin/$php" /usr/local/bin/php;') !== false, true);
+$run = $addonDir . '/files/general/etc/services.d/report-reminders/run';
 check('A background service runs the check', is_file($run) && is_executable($run), true);
-check('...every few minutes', preg_match('/while true; do\s+php83 \/www\/public\/report_reminder_notify\.php\s+sleep \d+\s+done/', (string) @file_get_contents($run)), 1);
+check('...every few minutes', preg_match('/while true; do\s+\/usr\/local\/bin\/php \/www\/public\/report_reminder_notify\.php\s+sleep \d+\s+done/', (string) @file_get_contents($run)), 1);
 check('The check only runs from the command line', strpos(file_get_contents($publicDir . '/report_reminder_notify.php'), "if (PHP_SAPI !== 'cli')") !== false, true);
 check('Administration links to Report reminders', strpos(file_get_contents($publicDir . '/administration.php'), 'href="report_reminders.php"') !== false, true);
 check('The menu highlights Administration on it', strpos(file_get_contents($publicDir . '/nav.php'), "'report_reminders'") !== false, true);

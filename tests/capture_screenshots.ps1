@@ -89,10 +89,10 @@ $stocktakeYear = (Get-Date).Year
 # Injected before every setup script: set a field and fire 'change'
 $helper = "const set=(id,v)=>{const el=document.getElementById(id);el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));};const opt=(id,i)=>document.getElementById(id).options[i].value;"
 
-$quickSelect = "set('quickSelectGenetics','Northern Lights');document.getElementById('quickSelectCount').value=3;set('quickSelectOrder','oldest');document.getElementById('quickSelectButton').click();"
-# Genetics 1 (Northern Lights) has flower on hand, so the stock hint isn't a warning
+$quickSelect = "set('quickSelectGenetics','Cultivar A');document.getElementById('quickSelectCount').value=3;set('quickSelectOrder','oldest');document.getElementById('quickSelectButton').click();"
+# Genetics 1 (Cultivar A) has flower on hand, so the stock hint isn't a warning
 $dryWeight = "set('geneticsName','1');document.getElementById('weight').value=120;set('transactionType','Subtract');set('reason','Send external');set('companyId',opt('companyId',1));"
-$addGenetics = "set('geneticsName','__quick_add__');setTimeout(()=>{document.getElementById('quickAdd_geneticsName').value='Aotearoa Gold';},200);"
+$addGenetics = "set('geneticsName','__quick_add__');setTimeout(()=>{document.getElementById('quickAdd_geneticsName').value='Cultivar G';},200);"
 
 # name, path, width, max height, scale, phone?, setup script ('WHATSNEW' = show the pop-up)
 $shots = @(

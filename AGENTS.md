@@ -74,11 +74,19 @@ an update: `performMigrations()` in `init_db.php` runs on every request.
   Inter font are vendored (`css/vendor/`, `js/vendor/`, `fonts/inter/`) only
   because the Home Assistant server itself may have no internet access.
   Inter's licence (`fonts/inter/OFL.txt`) has to stay with its files.
-- The add-on image runs PHP 8.3 with only `pdo`, `pdo_sqlite` and `session`
-  on top of PHP's core (see `grace_addon/Dockerfile`). Functions from other
-  extensions, such as `ctype_digit()`, `mb_strtolower()` or `iconv()`, work
-  on a dev PC but crash in production. Use `preg_match()` and plain string
-  functions, or guard with `function_exists()`.
+- The add-on image takes PHP 8.4 if its Alpine has it, then 8.3, then 8.5
+  (`PHP_VERSIONS` in `grace_addon/Dockerfile`), because Alpine drops older
+  PHP and a Dockerfile that asks for one version stops building. So code
+  has to run on all three without warnings or deprecations (CI tests each
+  one), and nothing in the image may name a PHP version: no `php83`,
+  `/etc/php83` or `php-fpm83`. PHP is `/usr/local/bin/php`, PHP-FPM is
+  `/usr/local/sbin/php-fpm` with `/etc/grace/php-fpm.conf`
+  (`tests/test_image.php` checks this).
+- The image loads only `pdo`, `pdo_sqlite` and `session` on top of PHP's
+  core. Functions from other extensions, such as `ctype_digit()`,
+  `mb_strtolower()` or `iconv()`, work on a dev PC but crash in production.
+  Use `preg_match()` and plain string functions, or guard with
+  `function_exists()`.
 - Home Assistant backups are the backup plan: they include `/data`, so the
   database and every uploaded document. The "Download backup" JSON export is
   an ad-hoc extra copy for audits. It leaves out the uploaded files and
@@ -125,6 +133,11 @@ an update: `performMigrations()` in `init_db.php` runs on every request.
   in JS). A card on Tracking, Reporting or Administration has the same name
   as the page it opens, in its heading and browser tab.
   `tests/test_wording.php` checks all of this.
+- Demo data, tests, docs and screenshots use neutral names: Cultivar A,
+  Cultivar B and so on for genetics, and made-up companies. Never strain
+  names, real breeders or real customers. This repository and its
+  screenshots are public, and the Chill Division brand guide redacts
+  cultivar names on public pages.
 - Home Assistant renamed add-ons to apps in 2026.2. Anything growers read
   says app, and Settings → Apps for where to find it. Keep add-on for the
   technical side growers never see: the add-on image, `config.yaml` and
@@ -175,7 +188,7 @@ Three things that are easy to get wrong:
   Editing an entry after its release only reaches installs that update to
   that version afterwards, so get the entry right before the release goes
   out.
-- The add-on image only gets `files/general` and `files/php83` copied in,
+- The add-on image only gets `files/general` copied in,
   so the Dockerfile copies the changelog separately
   (`COPY CHANGELOG.md /www/CHANGELOG.md`). Without that line What's new
   silently shows nothing. `whats_new_lib.php` looks in the image first, then
