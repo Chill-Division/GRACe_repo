@@ -9,6 +9,8 @@
  * still counted it.
  */
 
+define('GRACE_TEST_MODE', true);
+
 $publicDir = __DIR__ . '/../grace_addon/files/general/www/public';
 require_once $publicDir . '/init_db.php';
 require_once $publicDir . '/current_plants_lib.php';

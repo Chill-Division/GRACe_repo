@@ -1,3 +1,9 @@
+## [1.4.2] - 2026-12-01
+
+### Minor bug fixes and reliability improvements
+- Updated warning and error colours to match the Chill Division brand guide across both dark and light themes, and made the large-entry warning easier to read.
+- Fixed licences that are expired or due for renewal not always showing in red on the Dashboard and Company licences.
+
 ## [1.4.1] - 2026-11-30
 
 ### Minor bug fixes and reliability improvements

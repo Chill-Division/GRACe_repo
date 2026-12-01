@@ -8,6 +8,8 @@
  * next with the plants ticked; nothing is marked until it's confirmed there.
  */
 
+define('GRACE_TEST_MODE', true);
+
 $publicDir = __DIR__ . '/../grace_addon/files/general/www/public';
 require_once $publicDir . '/init_db.php';
 require_once $publicDir . '/manifest_lib.php';

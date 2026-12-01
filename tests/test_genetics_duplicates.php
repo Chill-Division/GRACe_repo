@@ -3,8 +3,8 @@
  * Regression tests for adding genetics (1.1.0),
  * addGenetics() in grace_addon/files/general/www/public/genetics_lib.php.
  *
- * The bug: the duplicate check was an exact match, so "white widow " or
- * "WHITE WIDOW" went in as a second genetics next to "White Widow", and the
+ * The bug: the duplicate check was an exact match, so "cultivar b " or
+ * "CULTIVAR B" went in as a second genetics next to "Cultivar B", and the
  * plants and flower recorded against each were split across two names in
  * every report.
  */
@@ -40,29 +40,29 @@ $pdo = initializeDatabase($tmpDb);
 $names = fn() => $pdo->query("SELECT name FROM Genetics ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
 
 // --- Adding ---------------------------------------------------------------------
-$result = addGenetics($pdo, 'White Widow');
+$result = addGenetics($pdo, 'Cultivar B');
 check('A new genetics is added', [$result['success'], $result['message'], $result['name']],
-    [true, 'Added White Widow.', 'White Widow']);
-$whiteWidowId = $result['id'];
+    [true, 'Added Cultivar B.', 'Cultivar B']);
+$cultivarBId = $result['id'];
 
-$result = addGenetics($pdo, '  Blue   Dream ');
-check('Extra spaces are tidied before saving', [$result['success'], $result['name']], [true, 'Blue Dream']);
+$result = addGenetics($pdo, '  Cultivar   F ');
+check('Extra spaces are tidied before saving', [$result['success'], $result['name']], [true, 'Cultivar F']);
 
 // --- Duplicates that differ only by capitals or spaces are caught ----------------
-foreach (['White Widow', 'white widow', '  WHITE WIDOW ', 'White  Widow', 'WhiteWidow', "White\tWidow"] as $typed) {
+foreach (['Cultivar B', 'cultivar b', '  CULTIVAR B ', 'Cultivar  B', 'CultivarB', "Cultivar\tB"] as $typed) {
     $result = addGenetics($pdo, $typed);
-    check('"' . addcslashes($typed, "\t") . '" is recognised as White Widow',
+    check('"' . addcslashes($typed, "\t") . '" is recognised as Cultivar B',
         [$result['success'], $result['duplicate'], $result['id'], $result['name']],
-        [false, true, $whiteWidowId, 'White Widow']);
+        [false, true, $cultivarBId, 'Cultivar B']);
 }
 check('The duplicate message names the existing genetics',
-    addGenetics($pdo, 'white widow')['message'], 'White Widow is already in your genetics list.');
+    addGenetics($pdo, 'cultivar b')['message'], 'Cultivar B is already in your genetics list.');
 
-check('A genuinely different name is still allowed', addGenetics($pdo, 'White Widow Auto')['success'], true);
+check('A genuinely different name is still allowed', addGenetics($pdo, 'Cultivar B Auto')['success'], true);
 check('Accented letters are compared without caring about capitals',
-    [addGenetics($pdo, 'Ébène Kush')['success'], addGenetics($pdo, 'ébène kush')['duplicate']], [true, true]);
+    [addGenetics($pdo, 'Ōtaki Cultivar')['success'], addGenetics($pdo, 'ōtaki cultivar')['duplicate']], [true, true]);
 check('Only one of each ended up in the list',
-    $names(), ['White Widow', 'Blue Dream', 'White Widow Auto', 'Ébène Kush']);
+    $names(), ['Cultivar B', 'Cultivar F', 'Cultivar B Auto', 'Ōtaki Cultivar']);
 
 // --- Bad input ------------------------------------------------------------------------
 check('A blank name is refused', addGenetics($pdo, "   \t ")['message'], 'Please enter a genetics name.');

@@ -15,6 +15,9 @@
  * It also checks the contrast of the colour pairs both themes rely on (text,
  * links, main and outline buttons, and the edges of fields and tick boxes),
  * so a change to the theme colours can't quietly make them hard to read.
+ *
+ * Danger and warning colours come from the Chill Division brand guide (1.4,
+ * the Supporting colours page), so the last checks hold them to its values.
  */
 
 $publicDir = __DIR__ . '/../grace_addon/files/general/www/public';
@@ -253,6 +256,10 @@ $pairs = [
     ['Field and tick box edges on a raised panel', '--pico-form-element-border-color', '--g-surface-raised', 3.0],
     ['The edge of the field you are in', '--pico-form-element-active-border-color', '--g-surface', 3.0],
     ['The version number in the menu bar', '--g-accent-text', '--g-surface', 4.5],
+    ['Red text on a card (stock and quick-add warnings)', '--g-danger', '--g-surface', 4.5],
+    ['Red text on the page', '--g-danger', '--g-bg', 4.5],
+    ['The red edge of the licence banner and error pop-ups', '--g-danger', '--g-surface', 3.0],
+    ['The orange edge of a warning', '--g-warning', '--g-surface', 3.0],
 ];
 foreach (['light', 'dark'] as $theme) {
     $tokens = themeTokens($grace, $theme);
@@ -274,8 +281,9 @@ foreach (['light', 'dark'] as $theme) {
 // theme used the tints' own colours for the text: 2.8 to 4.4:1.
 $tinted = [
     ['Green badges, the menu item you are on and success messages', '--g-accent-text', '--g-accent-soft'],
-    ['Amber badges', '--g-warning-text', '--g-warning-soft'],
-    ['Red badges, error messages and the licence banner', '--g-danger-text', '--g-danger-soft'],
+    ['Orange badges', '--g-warning-text', '--g-warning-soft'],
+    ['Red badges', '--g-danger-text', '--g-danger-badge'],
+    ['Error messages, the licence banner and the large-entry warning', '--g-danger-text', '--g-danger-soft'],
     ['Blue badges', '--g-info-text', '--g-info-soft'],
 ];
 foreach (['light', 'dark'] as $theme) {
@@ -302,6 +310,37 @@ foreach (['.badge--growing' => '--g-accent-text', '.badge--drying' => '--g-warni
           '.status-message.error' => '--g-danger-text', '.nav-brand-sub small' => '--g-accent-text'] as $selector => $token) {
     check("$selector uses $token for its text",
         (bool) preg_match('/(^|\n)' . preg_quote($selector, '/') . '\s*\{[^}]*color:\s*var\(' . preg_quote($token, '/') . '\)/', $cssNoComments), true);
+}
+check('.badge--destroyed sits on --g-danger-badge',
+    (bool) preg_match('/(^|\n)\.badge--destroyed\s*\{[^}]*background:\s*var\(--g-danger-badge\)/', $cssNoComments), true);
+
+// Danger and warning from the brand guide (1.4): Danger, Danger soft and its
+// border, Warning, and the colours for use on black. Danger buttons are the
+// guide's #b42318 with white text in both themes, like Visitors and PISTIL.
+$guide = [
+    'light' => ['--g-danger' => '#b42318', '--g-danger-soft' => '#fdf3f2', '--g-danger-border' => '#f0c9c4',
+                '--g-warning' => '#b4541a', '--g-danger-button' => '#b42318'],
+    'dark' => ['--g-danger' => '#f4978e', '--g-warning' => '#d9773a', '--g-danger-button' => '#b42318'],
+];
+foreach ($guide as $theme => $expected) {
+    $tokens = themeTokens($grace, $theme);
+    foreach ($expected as $token => $value) {
+        check(ucfirst($theme) . ": $token is the brand guide's $value", strtolower($tokens[$token] ?? ''), $value);
+    }
+    foreach (['--g-danger-button', '--g-danger-button-hover'] as $button) {
+        $b = tokenColour($tokens, $button);
+        $ratio = $b === null ? 0 : contrastRatio([255, 255, 255, 1.0], $b);
+        check(sprintf('%s: white on %s is %.2f:1, at least 4.5:1', ucfirst($theme), $button, $ratio), $ratio >= 4.5, true);
+    }
+}
+foreach (['.grace-modal .modal-danger {' => 'var(--g-danger-button)', '.grace-modal .modal-danger:focus {' => 'var(--g-danger-button-hover)'] as $rule => $value) {
+    $at = strpos($cssNoComments, $rule);
+    $block = $at === false ? '' : substr($cssNoComments, $at, strpos($cssNoComments, '}', $at) - $at);
+    check("$rule uses $value", strpos($block, "background: $value") !== false, true);
+}
+// The Tailwind reds and ambers GRACe used up to 1.4.0 are gone
+foreach (['#dc2626', '#b91c1c', '#991b1b', '#f87171', '#b45309', '#92400e', '#fbbf24'] as $old) {
+    check("growcart.css no longer uses $old", stripos($cssNoComments, $old), false);
 }
 
 // The specificity counting itself

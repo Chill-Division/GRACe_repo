@@ -134,10 +134,10 @@ $pdo->exec("INSERT INTO Companies (name, license_number, address, primary_contac
             ('South Island Genetics', 'MCA-2026-0007', '2 Alpine Way, Christchurch 8011', 'Clive Clone', 'genetics@demo.example', '03 555 0007')");
 
 // --- Genetics ----------------------------------------------------------------
-// Whte Widow is a typo nobody used (so it can be retired) and Blue Dream is
+// Cultvar B is a typo nobody used (so it can be retired) and Cultivar F is
 // retired, to show both on the Retire genetics page
 $pdo->exec("INSERT INTO Genetics (name) VALUES
-            ('Northern Lights'), ('White Widow'), ('GG4'), ('Wedding Cake'), ('Aotearoa Haze'), ('Whte Widow'), ('Blue Dream')");
+            ('Cultivar A'), ('Cultivar B'), ('Cultivar C'), ('Cultivar D'), ('Cultivar E'), ('Cultvar B'), ('Cultivar F')");
 
 if ($legacy) {
     // Recreate the pre-1.1 shape: Breeder and Genetic Lineage columns, filled
@@ -146,12 +146,12 @@ if ($legacy) {
     $pdo->exec("ALTER TABLE Genetics DROP COLUMN retired_at");
     $pdo->exec("ALTER TABLE Genetics ADD COLUMN breeder TEXT");
     $pdo->exec("ALTER TABLE Genetics ADD COLUMN genetic_lineage TEXT");
-    $pdo->exec("UPDATE Genetics SET breeder = 'Sensi Seeds', genetic_lineage = 'Afghani x Thai' WHERE name = 'Northern Lights'");
-    $pdo->exec("UPDATE Genetics SET breeder = 'Green House Seeds' WHERE name = 'White Widow'");
-    $pdo->exec("UPDATE Genetics SET genetic_lineage = 'Chem Sis x Sour Dubb x Chocolate Diesel' WHERE name = 'GG4'");
-    $pdo->exec("UPDATE Genetics SET breeder = '', genetic_lineage = '' WHERE name = 'Wedding Cake'");
+    $pdo->exec("UPDATE Genetics SET breeder = 'Example Seeds', genetic_lineage = 'Cultivar X x Cultivar Y' WHERE name = 'Cultivar A'");
+    $pdo->exec("UPDATE Genetics SET breeder = 'Demo Seed Co' WHERE name = 'Cultivar B'");
+    $pdo->exec("UPDATE Genetics SET genetic_lineage = 'Cultivar X x Cultivar Y x Cultivar Z' WHERE name = 'Cultivar C'");
+    $pdo->exec("UPDATE Genetics SET breeder = '', genetic_lineage = '' WHERE name = 'Cultivar D'");
 } else {
-    $pdo->prepare("UPDATE Genetics SET retired_at = ? WHERE name = 'Blue Dream'")->execute([seedTime('-20 days')]);
+    $pdo->prepare("UPDATE Genetics SET retired_at = ? WHERE name = 'Cultivar F'")->execute([seedTime('-20 days')]);
 }
 
 // --- Plants in a spread of statuses and ages -------------------------------
@@ -233,24 +233,24 @@ $manifestStmt = $pdo->prepare("INSERT INTO ShippingManifests
      quantity, destination_address, flower_transaction_id, coc_document_id, date_completed, manifest_file)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
 
-// Completed: 200g of White Widow sent 3 days ago, CoC attached yesterday
+// Completed: 200g of Cultivar B sent 3 days ago, CoC attached yesterday
 $manifestFlowerStmt->execute([2, -200.00, seedTime('-3 days')]);
 $sentFlowerId = (int) $pdo->lastInsertId();
 $manifestStmt->execute([
     null, 2, seedTime('-3 days'), 'flower', 'Completed',
-    'Demo Cultivation Co', 'Aotearoa Offtake Partners', 2, 'White Widow',
+    'Demo Cultivation Co', 'Aotearoa Offtake Partners', 2, 'Cultivar B',
     200.00, '45 Harbour View, Auckland 1010', $sentFlowerId, $cocDocId, seedTime('-1 day'),
-    seedManifestPdf($uploadDir, 'shipping-manifest-white-widow-200g.pdf'),
+    seedManifestPdf($uploadDir, 'shipping-manifest-cultivar-b-200g.pdf'),
 ]);
 
-// In Progress: a fresh GG4 shipment, flower already deducted, CoC still pending
+// In Progress: a fresh Cultivar C shipment, flower already deducted, CoC still pending
 $manifestFlowerStmt->execute([3, -50.00, seedTime('-1 day')]);
 $pendingFlowerId = (int) $pdo->lastInsertId();
 $manifestStmt->execute([
     null, 2, seedTime('-1 day'), 'flower', 'In Progress',
-    'Demo Cultivation Co', 'Aotearoa Offtake Partners', 3, 'GG4',
+    'Demo Cultivation Co', 'Aotearoa Offtake Partners', 3, 'Cultivar C',
     50.00, '45 Harbour View, Auckland 1010', $pendingFlowerId, null, null,
-    seedManifestPdf($uploadDir, 'shipping-manifest-gg4-50g.pdf'),
+    seedManifestPdf($uploadDir, 'shipping-manifest-cultivar-c-50g.pdf'),
 ]);
 
 if ($legacy) {

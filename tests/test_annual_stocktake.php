@@ -11,6 +11,8 @@
  * counts as harvested" (1.2.0: it used to land under Destroyed).
  */
 
+define('GRACE_TEST_MODE', true);
+
 $publicDir = __DIR__ . '/../grace_addon/files/general/www/public';
 require_once $publicDir . '/init_db.php';
 require_once $publicDir . '/annual_stocktake_lib.php';
