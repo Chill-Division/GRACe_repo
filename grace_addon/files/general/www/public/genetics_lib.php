@@ -4,8 +4,8 @@
  * genetics can be added. Tested by tests/test_genetics_duplicates.php.
  *
  * Names that differ only by capitals or spaces are the same genetics:
- * "white widow " or "WhiteWidow" must not become a second entry next to
- * "White Widow", or its plants and flower get split across two names in
+ * "cultivar b " or "CultivarB" must not become a second entry next to
+ * "Cultivar B", or its plants and flower get split across two names in
  * every report.
  *
  * The add-on image has no mbstring extension, so comparisons use PCRE's
@@ -20,7 +20,7 @@
 
 const GRACE_GENETICS_NAME_MAX = 100;
 
-/** Trim and collapse runs of spaces: "  Blue   Dream " is stored as "Blue Dream". */
+/** Trim and collapse runs of spaces: "  Cultivar   F " is stored as "Cultivar F". */
 function tidyGeneticsName($name)
 {
     $tidy = preg_replace(['/^\s+|\s+$/u', '/\s+/u'], ['', ' '], (string) $name);

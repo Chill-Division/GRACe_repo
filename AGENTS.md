@@ -133,6 +133,11 @@ an update: `performMigrations()` in `init_db.php` runs on every request.
   in JS). A card on Tracking, Reporting or Administration has the same name
   as the page it opens, in its heading and browser tab.
   `tests/test_wording.php` checks all of this.
+- Demo data, tests, docs and screenshots use neutral names: Cultivar A,
+  Cultivar B and so on for genetics, and made-up companies. Never strain
+  names, real breeders or real customers. This repository and its
+  screenshots are public, and the Chill Division brand guide redacts
+  cultivar names on public pages.
 - Home Assistant renamed add-ons to apps in 2026.2. Anything growers read
   says app, and Settings → Apps for where to find it. Keep add-on for the
   technical side growers never see: the add-on image, `config.yaml` and

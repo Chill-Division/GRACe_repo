@@ -152,7 +152,7 @@ function recordFlowerTransaction(PDO $pdo, array $input)
             $companyId,
         ]);
 
-        // Say exactly what happened: "Subtracted 10 g of White Widow
+        // Say exactly what happened: "Subtracted 10 g of Cultivar B
         // (Testing, Lab Ltd). On hand now: 602.5 g."
         $onHandNow = flowerOnHand($pdo, $genetics['id']);
         $message = sprintf('%s %s g of %s (%s). On hand now: %s g.',

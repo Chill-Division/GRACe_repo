@@ -63,10 +63,16 @@
   --g-accent: #4ade80;
   --g-accent-strong: #22c55e;
   --g-accent-soft: rgba(74, 222, 128, 0.12);
-  --g-danger: #f87171;
-  --g-danger-soft: rgba(248, 113, 113, 0.12);
-  --g-warning: #fbbf24;
-  --g-warning-soft: rgba(251, 191, 36, 0.14);
+  /* Danger and warning on black, from the Chill Division brand guide (1.4).
+     Danger buttons stay the guide's #b42318 with white text, as in light. */
+  --g-danger: #f4978e;
+  --g-danger-soft: rgba(180, 35, 24, 0.16);
+  --g-danger-border: rgba(240, 120, 108, 0.45);
+  --g-danger-badge: var(--g-danger-soft);
+  --g-danger-button: #b42318;
+  --g-danger-button-hover: #8f1c13;
+  --g-warning: #d9773a;
+  --g-warning-soft: rgba(180, 84, 26, 0.1);
   --g-info: #60a5fa;
   --g-info-soft: rgba(96, 165, 250, 0.14);
   --g-header-bg: rgba(15, 21, 18, 0.85);
@@ -116,17 +122,26 @@
   --g-accent: #16a34a;
   --g-accent-strong: #15803d;
   --g-accent-soft: rgba(22, 163, 74, 0.1);
-  --g-danger: #dc2626;
-  --g-danger-soft: rgba(220, 38, 38, 0.08);
-  --g-warning: #b45309;
-  --g-warning-soft: rgba(217, 119, 6, 0.12);
+  /* Danger and warning from the Chill Division brand guide (1.4): Danger,
+     Danger soft with its border, and Warning. The guide has no tint for
+     badges, so red and orange badges use its colours, faint. */
+  --g-danger: #b42318;
+  --g-danger-soft: #fdf3f2;
+  --g-danger-border: #f0c9c4;
+  --g-danger-badge: rgba(180, 35, 24, 0.1);
+  --g-danger-button: #b42318;
+  --g-danger-button-hover: #8f1c13;
+  --g-warning: #b4541a;
+  --g-warning-soft: rgba(180, 84, 26, 0.14);
   --g-info: #2563eb;
   --g-info-soft: rgba(37, 99, 235, 0.08);
   /* Small coloured text (badges, the menu, messages) on white or a tint:
-     the colours above are 2.8 to 4.4:1 there, these are 5.3:1 or more */
+     5:1 or more. GRACe's green and the blue above are 2.8 to 4.4:1 there.
+     The guide's red is dark enough already. Its orange is 4.1:1 on an orange
+     badge, so badges use the same orange, darker. */
   --g-accent-text: #166534;
-  --g-danger-text: #b91c1c;
-  --g-warning-text: #92400e;
+  --g-danger-text: var(--g-danger);
+  --g-warning-text: #8f4315;
   --g-info-text: #1d4ed8;
   --g-header-bg: rgba(255, 255, 255, 0.85);
   --g-shadow: 0 1px 2px rgba(16, 24, 20, 0.06), 0 8px 24px rgba(16, 24, 20, 0.06);
@@ -486,8 +501,9 @@ header.app-header {
   max-width: 72rem;
   margin: 0.75rem auto;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--g-danger);
-  border-left-width: 4px;
+  /* The brand guide's danger callout: a red edge, Danger soft behind */
+  border: 1px solid var(--g-danger-border);
+  border-left: 4px solid var(--g-danger);
   border-radius: var(--pico-border-radius);
   background: var(--g-danger-soft);
   color: var(--g-text);
@@ -810,7 +826,9 @@ textarea {
   border-bottom: none;
 }
 
-.table-wrap tr.expiring td {
+/* An expired licence. tbody makes it as specific as the stripes above, so
+   it shows on every row, not just the even ones. */
+.table-wrap tbody tr.expiring td {
   background: var(--g-danger-soft);
 }
 
@@ -888,7 +906,7 @@ textarea {
 }
 
 .badge--destroyed {
-  background: var(--g-danger-soft);
+  background: var(--g-danger-badge);
   color: var(--g-danger-text);
 }
 
@@ -922,7 +940,7 @@ textarea {
 
 .status-message.error {
   background: var(--g-danger-soft);
-  border-color: var(--g-danger);
+  border-color: var(--g-danger-border);
   color: var(--g-danger-text);
 }
 
@@ -986,7 +1004,7 @@ textarea {
 }
 
 .toast--error {
-  border-color: var(--g-danger);
+  border-color: var(--g-danger-border);
   box-shadow: var(--g-shadow), inset 4px 0 0 var(--g-danger);
 }
 
@@ -1050,11 +1068,11 @@ textarea {
 }
 
 .grace-modal .modal-danger {
-  --pico-background-color: #b91c1c;
-  --pico-border-color: #b91c1c;
+  --pico-background-color: var(--g-danger-button);
+  --pico-border-color: var(--g-danger-button);
   --pico-color: #ffffff;
-  background: #b91c1c;
-  border-color: #b91c1c;
+  background: var(--g-danger-button);
+  border-color: var(--g-danger-button);
   color: #ffffff;
 }
 
@@ -1229,8 +1247,8 @@ small.stock-hint--warning {
 
 .grace-modal .modal-danger:hover,
 .grace-modal .modal-danger:focus {
-  background: #991b1b;
-  border-color: #991b1b;
+  background: var(--g-danger-button-hover);
+  border-color: var(--g-danger-button-hover);
 }
 
 /* --------------------------------------------------------------------------

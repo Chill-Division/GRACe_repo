@@ -10,6 +10,8 @@
  * this test starts with PHP's built-in server.
  */
 
+define('GRACE_TEST_MODE', true);
+
 $publicDir = __DIR__ . '/../grace_addon/files/general/www/public';
 $addonDir = __DIR__ . '/../grace_addon';
 require_once $publicDir . '/init_db.php';

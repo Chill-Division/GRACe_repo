@@ -58,7 +58,7 @@ function validateManifestQuantity($productType, $quantity)
     return null;
 }
 
-/** "200 g White Widow (flower)" / "5 x GG4 (plant)" */
+/** "200 g Cultivar B (flower)" / "5 x Cultivar C (plant)" */
 function manifestShipmentLabel($manifest) {
     $quantity = rtrim(rtrim(number_format((float) $manifest['quantity'], 2, '.', ''), '0'), '.');
     $genetics = $manifest['genetics_name'] ?? '';

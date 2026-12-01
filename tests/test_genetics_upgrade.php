@@ -140,12 +140,12 @@ $legacyDb = tempnam(sys_get_temp_dir(), 'grace_gen_legacy_') . '.db';
 $legacy = createLegacyDatabase($legacyDb);
 $legacy->exec("INSERT INTO Companies (id, name, license_number) VALUES (1, 'Test Lab', 'MCA-LAB-1')");
 $legacy->exec("INSERT INTO Genetics (id, name, breeder, genetic_lineage) VALUES
-    (1, 'Northern Lights', 'Sensi Seeds', 'Afghani x Thai'),
-    (2, 'White Widow', 'Green House Seeds', NULL),
-    (3, 'GG4', NULL, 'Chem Sis x Sour Dubb x Chocolate Diesel'),
-    (4, 'Wedding Cake', '', ''),
-    (5, 'Aotearoa Haze', NULL, NULL),
-    (7, 'Jack Herer', '   ', NULL)");
+    (1, 'Cultivar A', 'Example Seeds', 'Cultivar X x Cultivar Y'),
+    (2, 'Cultivar B', 'Demo Seed Co', NULL),
+    (3, 'Cultivar C', NULL, 'Cultivar X x Cultivar Y x Cultivar Z'),
+    (4, 'Cultivar D', '', ''),
+    (5, 'Cultivar E', NULL, NULL),
+    (7, 'Cultivar G', '   ', NULL)");
 $legacy->exec("INSERT INTO Plants (genetics_id, status, date_created, date_harvested, company_id) VALUES
     (1, 'Growing', '2026-02-01 10:00:00', NULL, NULL),
     (1, 'Growing', '2026-02-01 10:00:00', NULL, NULL),
@@ -181,7 +181,7 @@ check('Upgrade: database integrity check passes', $pdo->query("PRAGMA integrity_
 check('Upgrade: details people typed in are kept in LegacyGeneticsDetails', tableExists($pdo, 'LegacyGeneticsDetails'), true);
 check('Upgrade: exactly the filled-in genetics are kept, with their values',
     rowsAsText($pdo, "SELECT genetics_id, genetics_name, breeder, genetic_lineage FROM LegacyGeneticsDetails ORDER BY genetics_id"),
-    '1|Northern Lights|Sensi Seeds|Afghani x Thai;2|White Widow|Green House Seeds|;3|GG4||Chem Sis x Sour Dubb x Chocolate Diesel');
+    '1|Cultivar A|Example Seeds|Cultivar X x Cultivar Y;2|Cultivar B|Demo Seed Co|;3|Cultivar C||Cultivar X x Cultivar Y x Cultivar Z');
 check('Upgrade: blank, empty and whitespace-only values are not kept',
     scalar($pdo, "SELECT COUNT(*) FROM LegacyGeneticsDetails WHERE genetics_id IN (4, 5, 7)"), 0);
 check('Upgrade: each kept entry records when it was archived',
@@ -202,14 +202,14 @@ foreach (computeAnnualPlantStocktake($pdo, 2026) as $row) {
     $plantRows[$row['geneticsName']] = $row;
 }
 check('After upgrade: the annual plant stocktake still sees every genetics', count($plantRows), 7);
-check('After upgrade: stocktake counts for an upgraded genetics are intact', $plantRows['Northern Lights']['in'] . '/' . $plantRows['Northern Lights']['end'], '2/2');
+check('After upgrade: stocktake counts for an upgraded genetics are intact', $plantRows['Cultivar A']['in'] . '/' . $plantRows['Cultivar A']['end'], '2/2');
 check('After upgrade: stocktake counts for the newly added genetics work', $plantRows['New Strain']['in'] . '/' . $plantRows['New Strain']['end'], '1/1');
 
 $flowerRows = [];
 foreach (computeAnnualFlowerStocktake($pdo, 2026) as $row) {
     $flowerRows[$row['geneticsName']] = $row;
 }
-check('After upgrade: the flower ledger balance for an upgraded genetics is intact', $flowerRows['Northern Lights']['end'], 400.0);
+check('After upgrade: the flower ledger balance for an upgraded genetics is intact', $flowerRows['Cultivar A']['end'], 400.0);
 unset($pdo);
 
 // ---------------------------------------------------------------------------

@@ -18,6 +18,8 @@
  *   Home Assistant renamed add-ons to apps in 2026.2.
  */
 
+define('GRACE_TEST_MODE', true);
+
 $publicDir = __DIR__ . '/../grace_addon/files/general/www/public';
 
 $failures = 0;
